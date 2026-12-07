@@ -282,9 +282,137 @@
     .app img{width:190px;justify-self:center}
   }
   @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+  /* ================= ABERTURA (aparece ao abrir o site, 1x por visita) ================= */
+  #abertura{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    background:radial-gradient(ellipse at 50% 42%,#FFD24D 0%,#FDC117 50%,#F0B000 100%);color:#1F1E1D;cursor:pointer;
+    transition:transform .8s cubic-bezier(.7,0,.3,1),opacity .8s ease}
+  html.com-abertura{overflow:hidden}
+  html.sem-abertura #abertura{display:none}
+  #abertura.sair{transform:translateY(-100%)}
+  #abertura .ab-marca{position:relative;width:min(62vw,360px);opacity:0}
+  #abertura .ab-marca img{display:block;width:100%;height:auto}
+  #abertura .ab-brilho{position:absolute;inset:0;-webkit-mask:url(img/logo-preto.png) center/contain no-repeat;mask:url(img/logo-preto.png) center/contain no-repeat;
+    background:linear-gradient(105deg,transparent 40%,rgba(255,236,170,.85) 50%,transparent 60%);background-size:260% 100%;background-position:150% 0}
+  #abertura .ab-lema{margin-top:2rem;font-family:var(--display);font-weight:600;font-size:clamp(1.05rem,3.4vw,1.6rem);letter-spacing:.38em;padding-left:.38em;text-transform:uppercase;clip-path:inset(0 100% 0 0)}
+  #abertura .ab-desde{display:flex;align-items:center;gap:1rem;margin-top:.9rem;font-family:var(--display);font-weight:600;font-size:clamp(.95rem,2.8vw,1.25rem);letter-spacing:.32em;text-transform:uppercase;color:#1F1E1D;opacity:0}
+  #abertura .ab-desde b{display:block;width:clamp(2.5rem,9vw,4.5rem);height:2px;background:#1F1E1D;transform:scaleX(0)}
+  #abertura .ab-desde b:first-child{transform-origin:right}
+  #abertura .ab-desde b:last-child{transform-origin:left}
+  #abertura .ab-pular{position:absolute;bottom:1.5rem;left:0;right:0;text-align:center;font-size:.8rem;letter-spacing:.08em;color:rgba(31,30,29,.55);opacity:0}
+  #abertura .ab-faisca{position:absolute;bottom:-1rem;width:5px;height:5px;border-radius:50%;background:#1F1E1D;opacity:0}
+
+  #abertura.rodar .ab-marca{animation:ab-entra 1s cubic-bezier(.05,.7,.1,1) .15s forwards}
+  #abertura.rodar .ab-brilho{animation:ab-varre 1.3s cubic-bezier(.4,0,.2,1) .9s forwards}
+  #abertura.rodar .ab-lema{animation:ab-revela .9s cubic-bezier(.05,.7,.1,1) 1.05s forwards}
+  #abertura.rodar .ab-desde{animation:ab-sobe .7s cubic-bezier(.05,.7,.1,1) 1.5s forwards}
+  #abertura.rodar .ab-desde b{animation:ab-linha .8s cubic-bezier(.05,.7,.1,1) 1.45s forwards}
+  #abertura.rodar .ab-pular{animation:ab-aparece .6s ease 1.2s forwards}
+  #abertura.rodar .ab-faisca{animation:ab-faisca 4s linear infinite}
+  @keyframes ab-entra{from{opacity:0;transform:scale(.86);filter:blur(10px)}to{opacity:1;transform:none;filter:none}}
+  @keyframes ab-varre{from{background-position:150% 0}to{background-position:-50% 0}}
+  @keyframes ab-revela{to{clip-path:inset(0 0 0 0)}}
+  @keyframes ab-sobe{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  @keyframes ab-linha{to{transform:scaleX(1)}}
+  @keyframes ab-aparece{to{opacity:1}}
+  @keyframes ab-faisca{0%{opacity:0;transform:translateY(0)}15%{opacity:.35}100%{opacity:0;transform:translateY(-70vh)}}
+
+  /* ================= MOVIMENTO E INTERAÇÃO NO SITE ================= */
+  /* barra de progresso da leitura */
+  #progresso{position:fixed;top:0;left:0;height:3px;width:100%;background:var(--amarelo);transform-origin:left;transform:scaleX(0);z-index:60;pointer-events:none}
+  /* topo fica compacto ao rolar */
+  .topo .wrap,.topo .logo{transition:height .35s ease}
+  .topo.compacto .wrap{height:64px}
+  .topo.compacto .logo{height:46px}
+  .topo{transition:box-shadow .35s ease}
+  .topo.compacto{box-shadow:0 6px 18px rgba(0,0,0,.35)}
+  .menu a{position:relative}
+  .menu a::after{content:"";position:absolute;left:0;right:0;bottom:-4px;height:2px;background:var(--amarelo);transform:scaleX(0);transition:transform .3s ease}
+  .menu a:hover::after,.menu a.ativo::after{transform:scaleX(1)}
+  .menu a.ativo{color:var(--amarelo)}
+
+  /* entra ao aparecer na tela */
+  .rev{opacity:0;transform:translateY(34px);transition:opacity .9s cubic-bezier(.05,.7,.1,1),transform .9s cubic-bezier(.05,.7,.1,1);transition-delay:var(--atraso,0s)}
+  .rev.esq{transform:translateX(-40px)} .rev.dir{transform:translateX(40px)} .rev.zoom{transform:scale(.92)}
+  .rev.vis{opacity:1;transform:none}
+
+  /* fotos vivas: zoom lento no início e ao passar o mouse */
+  .hero .fundo img{animation:kenburns 22s ease-in-out infinite alternate}
+  @keyframes kenburns{from{transform:scale(1)}to{transform:scale(1.09) translate(-1%,-1%)}}
+  .ph{cursor:zoom-in}
+  .ph img{transition:transform .7s cubic-bezier(.2,.8,.2,1),filter .7s ease}
+  .ph:hover img{transform:scale(1.06)}
+  .hero .ph,.hero .ph:hover img{cursor:default;transform:none}
+  .sobre .ph img,.destaque .ph img{will-change:transform}
+
+  /* botões com brilho passando */
+  .btn{position:relative;overflow:hidden}
+  .btn::before{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(105deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-20deg);transition:left .6s ease}
+  .btn:hover::before{left:130%}
+  .btn.amarelo{animation:pulsa 2.8s ease-in-out infinite}
+  @keyframes pulsa{0%,100%{box-shadow:0 0 0 0 rgba(253,193,23,.55)}50%{box-shadow:0 0 0 10px rgba(253,193,23,0)}}
+
+  /* cartões dos barbeiros */
+  .barbeiro{transition:transform .45s cubic-bezier(.2,.8,.2,1),box-shadow .45s ease}
+  .barbeiro:hover{transform:translateY(-10px);box-shadow:0 18px 30px rgba(0,0,0,.35)}
+  .barbeiro .ph img.selo-canto{transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+  .barbeiro:hover .ph img.selo-canto,.barbeiro.vis .ph img.selo-canto{transform:rotate(360deg) scale(1.08)}
+  .numeros li,.fatos div{transition:transform .35s ease,border-color .35s ease}
+  .numeros li:hover{transform:translateY(-4px);border-color:var(--amarelo)}
+
+  /* celular do app acompanha o mouse */
+  .app img{transition:transform .25s ease;transform-style:preserve-3d}
+  .app img:hover{animation:none}
+
+  /* carrosséis de fotos (passam sozinhos; dá para arrastar) */
+  .carrossel{overflow-x:auto;scrollbar-width:none;cursor:grab;-webkit-mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);touch-action:pan-x pan-y}
+  .carrossel::-webkit-scrollbar{display:none}
+  .carrossel.arrastando{cursor:grabbing}
+  .carrossel .trilho{display:flex;gap:12px;width:max-content;padding:4px 0}
+  .carrossel .ph{flex:none;height:clamp(240px,34vw,380px);aspect-ratio:4/5;margin:0}
+  .cursos .carrossel .ph{aspect-ratio:4/3}
+  .carrossel .ph img{pointer-events:none;user-select:none;-webkit-user-drag:none}
+  .carrossel-dica{display:flex;align-items:center;gap:.5rem;font-size:.85rem;opacity:.65;margin:.9rem 0 0}
+
+  /* foto ampliada */
+  #lupa{position:fixed;inset:0;z-index:90;background:rgba(15,14,13,.94);display:none;align-items:center;justify-content:center;flex-direction:column;padding:4vh 4vw}
+  #lupa.aberta{display:flex;animation:ab-aparece .3s ease}
+  #lupa img{max-width:100%;max-height:78vh;object-fit:contain;box-shadow:0 20px 50px rgba(0,0,0,.6);animation:lupa-entra .35s cubic-bezier(.05,.7,.1,1)}
+  @keyframes lupa-entra{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+  #lupa p{color:#fff;margin-top:1rem;font-size:.95rem;opacity:.85;text-align:center;max-width:60ch}
+  #lupa button{position:absolute;background:rgba(255,255,255,.1);color:#fff;border:0;width:52px;height:52px;border-radius:50%;font-size:1.6rem;cursor:pointer;display:grid;place-items:center}
+  #lupa button:hover{background:var(--amarelo);color:#1F1E1D}
+  #lupa .fechar{top:18px;right:18px}
+  #lupa .ant{left:18px;top:50%;margin-top:-26px}
+  #lupa .prox{right:18px;top:50%;margin-top:-26px}
+  #lupa .conta{position:absolute;top:26px;left:24px;color:#fff;opacity:.6;font-size:.85rem}
+
+  @media (prefers-reduced-motion:reduce){
+    .rev{opacity:1;transform:none;transition:none}
+    .hero .fundo img,.btn.amarelo{animation:none}
+  }
 </style>
+<link rel="preload" as="image" href="img/logo-preto.png">
 </head>
 <body>
+<script>
+  // Abertura: mostra 1 vez por visita; quem prefere menos movimento não vê
+  (function () {
+    var vista = false;
+    try { vista = sessionStorage.getItem("abertura-vista") === "1"; } catch (e) {}
+    var calmo = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    document.documentElement.classList.add(vista || calmo ? "sem-abertura" : "com-abertura");
+  })();
+</script>
+<div id="abertura" role="presentation" aria-hidden="true">
+  <i class="ab-faisca" style="left:14%;animation-delay:-.5s"></i><i class="ab-faisca" style="left:31%;animation-delay:-2.2s"></i>
+  <i class="ab-faisca" style="left:52%;animation-delay:-1.1s"></i><i class="ab-faisca" style="left:69%;animation-delay:-3s"></i>
+  <i class="ab-faisca" style="left:86%;animation-delay:-1.7s"></i>
+  <div class="ab-marca"><img src="img/logo-preto.png" alt=""><div class="ab-brilho"></div></div>
+  <div class="ab-lema">Barba · Cabelo · Bigode</div>
+  <div class="ab-desde"><b></b><span>Desde 2002</span><b></b></div>
+  <div class="ab-pular">toque para entrar</div>
+</div>
 
 <!-- Ícones usados na página -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -537,6 +665,233 @@
   document.querySelectorAll(".js-agendar").forEach(a => a.href = LINK_AGENDAMENTO);
   document.querySelectorAll(".js-appstore").forEach(a => a.href = LINK_APP_STORE);
   document.querySelectorAll(".js-googleplay").forEach(a => a.href = LINK_GOOGLE_PLAY);
+
+  // ====== ABERTURA ======
+  (function () {
+    const ab = document.getElementById("abertura");
+    if (!ab || document.documentElement.classList.contains("sem-abertura")) return;
+    try { sessionStorage.setItem("abertura-vista", "1"); } catch (e) {}
+    let saiu = false;
+    const sair = () => {
+      if (saiu) return; saiu = true;
+      ab.classList.add("sair");
+      document.documentElement.classList.remove("com-abertura");
+      setTimeout(() => ab.remove(), 900);
+    };
+    // começa a animar quando o logo estiver pronto (ou em no máximo 1,2 s)
+    const logo = ab.querySelector(".ab-marca img");
+    let comecou = false;
+    const comecar = () => {
+      if (comecou) return; comecou = true;
+      ab.classList.add("rodar");
+      setTimeout(sair, 3000);           // tempo total da abertura
+    };
+    (logo.decode ? logo.decode() : Promise.resolve()).then(comecar, comecar);
+    setTimeout(comecar, 1200);
+    ab.addEventListener("click", sair);
+    window.addEventListener("keydown", sair, { once: true });
+    window.addEventListener("touchstart", sair, { once: true, passive: true });
+    window.__aberturaSaindo = () => saiu;
+  })();
+
+  // ====== MOVIMENTO E INTERAÇÃO ======
+  (function () {
+    const calmo = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const $ = (s, el = document) => [...el.querySelectorAll(s)];
+
+    // --- barra de progresso, topo compacto e menu marcando a seção atual ---
+    const barra = document.createElement("div"); barra.id = "progresso"; document.body.appendChild(barra);
+    const topo = document.querySelector(".topo");
+    const linksMenu = $(".menu a[href^='#']");
+    const secoes = linksMenu.map(a => document.querySelector(a.getAttribute("href"))).filter(Boolean);
+    let pedido = false;
+    function aoRolar() {
+      pedido = false;
+      const max = document.documentElement.scrollHeight - innerHeight;
+      barra.style.transform = `scaleX(${max > 0 ? scrollY / max : 0})`;
+      topo.classList.toggle("compacto", scrollY > 40);
+      let atual = null;
+      secoes.forEach(s => { if (s.getBoundingClientRect().top < innerHeight * 0.4) atual = s; });
+      linksMenu.forEach(a => a.classList.toggle("ativo", atual && a.getAttribute("href") === "#" + atual.id));
+      if (!calmo) paralaxe();
+    }
+    addEventListener("scroll", () => { if (!pedido) { pedido = true; requestAnimationFrame(aoRolar); } }, { passive: true });
+
+    // --- fotos com profundidade (andam um pouco mais devagar que a página) ---
+    const fundos = $(".sobre .ph img, .destaque .ph img, .premiacoes .ph img");
+    function paralaxe() {
+      fundos.forEach(img => {
+        const r = img.parentElement.getBoundingClientRect();
+        if (r.bottom < 0 || r.top > innerHeight) return;
+        const p = (r.top + r.height / 2 - innerHeight / 2) / innerHeight;
+        img.style.transform = `translateY(${(p * -28).toFixed(1)}px) scale(1.1)`;
+      });
+    }
+
+    // --- carrosséis: as fotos passam sozinhas, dá para arrastar e ampliar ---
+    function carrossel(grade, velocidade) {
+      const itens = [...grade.children];
+      const caixa = document.createElement("div"); caixa.className = "carrossel";
+      const trilho = document.createElement("div"); trilho.className = "trilho";
+      itens.forEach(f => trilho.appendChild(f));
+      itens.forEach(f => { const c = f.cloneNode(true); c.dataset.clone = "1"; c.setAttribute("aria-hidden", "true"); trilho.appendChild(c); });
+      caixa.appendChild(trilho);
+      grade.replaceWith(caixa);
+      const dica = document.createElement("p"); dica.className = "carrossel-dica";
+      dica.textContent = "↔ Arraste para o lado · toque numa foto para ampliar";
+      caixa.after(dica);
+
+      let pos = 0, pausaAte = 0, arrastando = false, inicioX = 0, inicioPos = 0, ultimo = performance.now(), visivel = false;
+      caixa.__moveu = false;
+      new IntersectionObserver(e => { visivel = e[0].isIntersecting; }).observe(caixa);
+      const metade = () => trilho.scrollWidth / 2;
+      function passo(t) {
+        const dt = Math.min(250, t - ultimo); ultimo = t;   // anda pelo tempo, não pelos quadros (mesma velocidade em celular lento)
+        if (!calmo && visivel && !arrastando && Date.now() > pausaAte) {
+          pos += velocidade * dt / 16;
+          if (pos >= metade()) pos -= metade();
+          caixa.scrollLeft = pos;
+        }
+        requestAnimationFrame(passo);
+      }
+      requestAnimationFrame(passo);
+      const pausar = (ms) => { pausaAte = Date.now() + ms; };
+      caixa.addEventListener("scroll", () => {
+        if (Date.now() < pausaAte || arrastando) {
+          pos = caixa.scrollLeft;
+          if (pos >= metade()) { pos -= metade(); caixa.scrollLeft = pos; }
+          if (pos <= 0) { pos += metade(); caixa.scrollLeft = pos; }
+        }
+      }, { passive: true });
+      caixa.addEventListener("touchstart", () => pausar(3500), { passive: true });
+      caixa.addEventListener("wheel", () => pausar(3500), { passive: true });
+      caixa.addEventListener("mouseenter", () => pausar(1e9));
+      caixa.addEventListener("mouseleave", () => pausar(800));
+      caixa.addEventListener("pointerdown", e => {
+        if (e.pointerType !== "mouse") return;
+        arrastando = true; caixa.__moveu = false; inicioX = e.clientX; inicioPos = caixa.scrollLeft;
+        caixa.classList.add("arrastando"); caixa.setPointerCapture(e.pointerId);
+      });
+      caixa.addEventListener("pointermove", e => {
+        if (!arrastando) return;
+        const dx = e.clientX - inicioX;
+        if (Math.abs(dx) > 5) caixa.__moveu = true;
+        caixa.scrollLeft = inicioPos - dx;
+      });
+      const soltar = () => { if (!arrastando) return; arrastando = false; caixa.classList.remove("arrastando"); pos = caixa.scrollLeft; pausar(2500); };
+      caixa.addEventListener("pointerup", soltar);
+      caixa.addEventListener("pointercancel", soltar);
+    }
+    const galeria = document.querySelector(".galeria");
+    const cursos = document.querySelector(".cursos-grade");
+    if (galeria) carrossel(galeria, 0.85);
+    if (cursos) carrossel(cursos, 0.7);
+
+    // --- foto ampliada (toque em qualquer foto) ---
+    const lista = $(".ph img").filter(i => !i.closest(".hero") && !i.closest("[data-clone]") && !i.classList.contains("selo-canto") && !i.closest(".app"));
+    const lupa = document.createElement("div"); lupa.id = "lupa";
+    lupa.innerHTML = '<span class="conta"></span><button class="fechar" aria-label="Fechar">×</button><button class="ant" aria-label="Foto anterior">‹</button><img alt=""><p></p><button class="prox" aria-label="Próxima foto">›</button>';
+    document.body.appendChild(lupa);
+    const lImg = lupa.querySelector("img"), lTxt = lupa.querySelector("p"), lConta = lupa.querySelector(".conta");
+    let idx = 0;
+    function mostrar(i) {
+      idx = (i + lista.length) % lista.length;
+      const img = lista[idx], cap = img.closest("figure").querySelector("figcaption");
+      lImg.src = img.currentSrc || img.src; lImg.alt = img.alt;
+      lImg.style.animation = "none"; void lImg.offsetWidth; lImg.style.animation = "";
+      lTxt.textContent = cap ? cap.textContent + " — " + img.alt : img.alt;
+      lConta.textContent = (idx + 1) + " / " + lista.length;
+    }
+    function abrir(i) { mostrar(i); lupa.classList.add("aberta"); document.documentElement.style.overflow = "hidden"; }
+    function fechar() { lupa.classList.remove("aberta"); document.documentElement.style.overflow = ""; }
+    document.addEventListener("click", e => {
+      const fig = e.target.closest(".ph");
+      if (!fig || fig.closest(".hero") || fig.querySelector("video")) return;
+      const car = fig.closest(".carrossel"); if (car && car.__moveu) { car.__moveu = false; return; }
+      const img = fig.querySelector("img:not(.selo-canto)"); if (!img) return;
+      const i = lista.findIndex(x => x.src === img.src); if (i >= 0) abrir(i);
+    });
+    lupa.querySelector(".fechar").onclick = fechar;
+    lupa.querySelector(".ant").onclick = e => { e.stopPropagation(); mostrar(idx - 1); };
+    lupa.querySelector(".prox").onclick = e => { e.stopPropagation(); mostrar(idx + 1); };
+    lupa.addEventListener("click", e => { if (e.target === lupa) fechar(); });
+    addEventListener("keydown", e => {
+      if (!lupa.classList.contains("aberta")) return;
+      if (e.key === "Escape") fechar(); if (e.key === "ArrowRight") mostrar(idx + 1); if (e.key === "ArrowLeft") mostrar(idx - 1);
+    });
+    let toqueX = null;
+    lupa.addEventListener("touchstart", e => { toqueX = e.touches[0].clientX; }, { passive: true });
+    lupa.addEventListener("touchend", e => {
+      if (toqueX == null) return; const dx = e.changedTouches[0].clientX - toqueX; toqueX = null;
+      if (Math.abs(dx) > 50) mostrar(idx + (dx < 0 ? 1 : -1));
+    });
+
+    // --- vídeos: no computador tocam ao passar o mouse ---
+    if (matchMedia("(hover: hover)").matches) {
+      $(".videos video").forEach(v => {
+        v.addEventListener("mouseenter", () => { v.muted = true; v.play().catch(() => {}); });
+        v.addEventListener("mouseleave", () => { if (!v.dataset.clicado) v.pause(); });
+        v.addEventListener("click", () => { v.dataset.clicado = "1"; });
+      });
+    }
+
+    // --- celular do app inclina acompanhando o mouse ---
+    const cel = document.querySelector(".app img");
+    if (cel && !calmo) {
+      cel.addEventListener("mousemove", e => {
+        const r = cel.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+        cel.style.transform = `perspective(700px) rotateY(${x * 18}deg) rotateX(${-y * 14}deg) scale(1.04)`;
+      });
+      cel.addEventListener("mouseleave", () => { cel.style.transform = ""; });
+    }
+
+    // --- números que contam quando aparecem ---
+    function contar(el) {
+      const txt = el.textContent.trim(), m = txt.match(/^([+]?)(\d[\d.]*)(,\d+)?(.*)$/);
+      if (!m) return;
+      const prefixo = m[1], inteiro = parseInt(m[2].replace(/\./g, ""), 10), dec = m[3], resto = m[4];
+      const de = inteiro > 1900 && inteiro < 2100 ? inteiro - 30 : 0, dur = 1400, t0 = performance.now();
+      const fmt = v => dec ? v.toFixed(1).replace(".", ",") : (inteiro > 1900 && inteiro < 2100 ? String(Math.round(v)) : Math.round(v).toLocaleString("pt-BR"));
+      const alvo = dec ? parseFloat(m[2] + "." + dec.slice(1)) : inteiro;
+      (function quadro(t) {
+        let k = Math.min(1, (t - t0) / dur); k = 1 - Math.pow(1 - k, 3);
+        el.textContent = prefixo + fmt(de + (alvo - de) * k) + resto;
+        if (k < 1) requestAnimationFrame(quadro); else el.textContent = txt;
+      })(t0);
+    }
+
+    // --- cada parte entra ao aparecer na tela ---
+    const alvos = [
+      [".hero .painel > *", ""], [".rotulo", ""], [".nome-amarelo", ""], [".titulo", ""], [".intro", ""],
+      [".sobre .ph", "esq"], [".sobre p", ""], [".fatos div", "zoom"], [".destaque .ph", "esq"], [".destaque .info > *", "dir"],
+      [".premium-cab", ""], [".barbeiro", ""], [".numeros li", "zoom"], [".premiacoes .ph", "esq"], [".premios li", "dir"],
+      [".nota-premio", ""], [".agendar p", ""], [".agendar .btn", "zoom"], [".app", ""], [".agendar .video", "dir"],
+      [".videos-titulo", ""], [".videos .ph", "zoom"], [".carrossel", ""], [".contato .endereco", ""], [".links li", "esq"],
+      [".horarios tr", ""], [".mapa", "dir"], ["footer .wrap > *", ""]
+    ];
+    const vistos = new Set();
+    alvos.forEach(([sel, dir]) => $(sel).forEach(el => {
+      if (vistos.has(el)) return; vistos.add(el);
+      el.classList.add("rev"); if (dir) el.classList.add(dir);
+      const irmaos = [...el.parentElement.children].filter(x => x.classList.contains("rev"));
+      el.style.setProperty("--atraso", Math.min(0.5, irmaos.indexOf(el) * 0.08) + "s");
+    }));
+    function iniciar() {
+      const obs = new IntersectionObserver(entradas => entradas.forEach(en => {
+        if (!en.isIntersecting) return;
+        en.target.classList.add("vis");
+        if (en.target.matches(".fatos div, .numeros li")) en.target.querySelectorAll("strong").forEach(contar);
+        obs.unobserve(en.target);
+      }), { threshold: 0.15, rootMargin: "0px 0px -6% 0px" });
+      $(".rev").forEach(el => obs.observe(el));
+      aoRolar();
+    }
+    // se a abertura estiver na tela, o site começa a se mostrar quando ela sair
+    if (document.documentElement.classList.contains("com-abertura")) {
+      const espera = setInterval(() => { if (!document.documentElement.classList.contains("com-abertura")) { clearInterval(espera); setTimeout(iniciar, 250); } }, 100);
+    } else iniciar();
+  })();
 </script>
 </body>
 </html>
