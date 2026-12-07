@@ -196,9 +196,34 @@
   .galeria{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
   .galeria .ph{aspect-ratio:4/5}
   .videos-titulo{font-family:var(--display);font-weight:700;text-transform:uppercase;font-size:2rem;margin:4rem 0 1.25rem}
-  .videos{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(220px,1fr);gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:.75rem}
-  .videos .ph{aspect-ratio:9/16;scroll-snap-align:start}
-  .videos video{background:#000}
+  /* vídeos: um player só, passa um por vez (estilo Stories) */
+  .reels{display:flex;justify-content:center;align-items:center;gap:22px}
+  .reels-tela{position:relative;width:min(340px,100%);aspect-ratio:9/16;border-radius:20px;overflow:hidden;background:#000;cursor:pointer;box-shadow:0 30px 70px -25px rgba(0,0,0,.8);-webkit-tap-highlight-color:transparent}
+  .reels-tela video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .7s var(--sai)}
+  .reels-tela video.on{opacity:1}
+  .reels-tela::before{content:"";position:absolute;inset:0 0 auto;height:90px;background:linear-gradient(rgba(0,0,0,.55),transparent);z-index:1;pointer-events:none}
+  .reels-barras{position:absolute;top:12px;left:12px;right:12px;display:flex;gap:5px;z-index:2;pointer-events:none}
+  .reels-barras span{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.3);overflow:hidden}
+  .reels-barras i{display:block;height:100%;width:100%;background:#FDC117;transform:scaleX(0);transform-origin:left}
+  .reels-tela button{position:absolute;z-index:2;display:grid;place-items:center;border:0;border-radius:50%;background:rgba(0,0,0,.45);color:#fff;cursor:pointer;backdrop-filter:blur(6px);transition:opacity .3s,background .2s,transform .2s}
+  .reels-tela button:hover{background:#FDC117;color:#111}
+  .reels-tela button:active{transform:scale(.9)}
+  .reels-tela button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+  .reels-ant,.reels-prox{top:50%;width:44px;height:44px;margin-top:-22px;opacity:0}
+  .reels-ant{left:10px}.reels-prox{right:10px}
+  .reels-tela:hover .reels-ant,.reels-tela:hover .reels-prox,.reels-tela:focus-within .reels-ant,.reels-tela:focus-within .reels-prox{opacity:1}
+  @media (hover:none){.reels-ant,.reels-prox{opacity:.75}}
+  .reels-som{right:12px;bottom:12px;width:44px;height:44px}
+  .reels-som .com-som,.reels-tela.som .reels-som .sem-som{display:none}
+  .reels-tela.som .reels-som .com-som{display:block}
+  .reels-play{left:50%;top:50%;width:72px;height:72px;margin:-36px 0 0 -36px;opacity:0;pointer-events:none;transform:scale(.7)}
+  .reels-tela.parado .reels-play{opacity:1;transform:none}
+  .reels-play svg{width:30px;height:30px;fill:currentColor;stroke:none;margin-left:4px}
+  .reels-fila{display:flex;flex-direction:column;gap:10px}
+  .reels-fila button{position:relative;width:62px;aspect-ratio:9/16;padding:0;border:2px solid transparent;border-radius:10px;overflow:hidden;background:#000;cursor:pointer;opacity:.45;transition:opacity .3s,border-color .3s,transform .4s var(--mola)}
+  .reels-fila button:hover{opacity:.85}
+  .reels-fila button.atual{opacity:1;border-color:#FDC117;transform:scale(1.08)}
+  .reels-fila img{width:100%;height:100%;object-fit:cover;display:block}
 
   /* ---------- produtos ---------- */
   .produtos .cab{margin-bottom:2.5rem}
@@ -252,7 +277,9 @@
     .destaque .info{padding:2.25rem 1.5rem}
     .agendar .video{max-width:300px}
     .galeria{grid-template-columns:1fr 1fr}
-    .videos{grid-auto-columns:62%}
+    .reels{flex-direction:column;gap:16px}
+    .reels-fila{flex-direction:row}
+    .reels-fila button{width:50px}
     .hero .fundo{position:relative;inset:auto;aspect-ratio:4/3}
     .hero .fundo img{object-position:42% 60%}
     .hero .fundo::after{background:linear-gradient(0deg,#000 0%,rgba(0,0,0,.6) 22%,rgba(0,0,0,0) 50%)}
@@ -600,12 +627,23 @@
       </div>
 
       <h3 class="videos-titulo">Vídeos</h3>
-      <div class="videos">
-        <figure class="ph"><video src="video/video-1.mp4" poster="video/video-1.jpg" controls muted playsinline preload="none"></video></figure>
-        <figure class="ph"><video src="video/video-2.mp4" poster="video/video-2.jpg" controls muted playsinline preload="none"></video></figure>
-        <figure class="ph"><video src="video/video-3.mp4" poster="video/video-3.jpg" controls muted playsinline preload="none"></video></figure>
-        <figure class="ph"><video src="video/video-4.mp4" poster="video/video-4.jpg" controls muted playsinline preload="none"></video></figure>
-        <figure class="ph"><video src="video/video-5.mp4" poster="video/video-5.jpg" controls muted playsinline preload="none"></video></figure>
+      <div class="reels">
+        <div class="reels-tela parado" aria-label="Vídeos da barbearia: passam um por vez">
+          <video muted playsinline preload="metadata"></video>
+          <video muted playsinline preload="none"></video>
+          <div class="reels-barras"><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span></div>
+          <button type="button" class="reels-ant" aria-label="Vídeo anterior"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <button type="button" class="reels-prox" aria-label="Próximo vídeo"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+          <button type="button" class="reels-som" aria-label="Ligar o som"><svg class="sem-som" viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M22 9l-6 6M16 9l6 6"/></svg><svg class="com-som" viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 010 7M18.5 5.5a9 9 0 010 13"/></svg></button>
+          <button type="button" class="reels-play" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg></button>
+        </div>
+        <div class="reels-fila">
+          <button type="button" data-video="video/video-1.mp4" aria-label="Ver vídeo 1"><img src="video/video-1.jpg" alt="" loading="lazy"></button>
+          <button type="button" data-video="video/video-2.mp4" aria-label="Ver vídeo 2"><img src="video/video-2.jpg" alt="" loading="lazy"></button>
+          <button type="button" data-video="video/video-3.mp4" aria-label="Ver vídeo 3"><img src="video/video-3.jpg" alt="" loading="lazy"></button>
+          <button type="button" data-video="video/video-4.mp4" aria-label="Ver vídeo 4"><img src="video/video-4.jpg" alt="" loading="lazy"></button>
+          <button type="button" data-video="video/video-5.mp4" aria-label="Ver vídeo 5"><img src="video/video-5.jpg" alt="" loading="lazy"></button>
+        </div>
       </div>
     </div>
   </section>
@@ -859,14 +897,61 @@
       if (Math.abs(dx) > 50) mostrar(idx + (dx < 0 ? 1 : -1));
     });
 
-    // --- vídeos: no computador tocam ao passar o mouse ---
-    if (matchMedia("(hover: hover)").matches) {
-      $(".videos video").forEach(v => {
-        v.addEventListener("mouseenter", () => { v.muted = true; v.play().catch(() => {}); });
-        v.addEventListener("mouseleave", () => { if (!v.dataset.clicado) v.pause(); });
-        v.addEventListener("click", () => { v.dataset.clicado = "1"; });
+    // --- vídeos: um player só; quando um acaba entra o próximo (igual à TV) ---
+    (() => {
+      const tela = document.querySelector(".reels-tela"); if (!tela) return;
+      let [ativo, reserva] = tela.querySelectorAll("video");
+      const fila = $(".reels-fila button"), barras = $(".reels-barras i", tela);
+      const lista = fila.map(b => b.dataset.video);
+      let i = 0, visivel = false, parado = calmo, prepara;
+      const carregar = (v, k) => { if (v.dataset.k !== String(k)) { v.dataset.k = k; v.poster = lista[k].replace(".mp4", ".jpg"); v.src = lista[k]; } };
+      const tocar = () => {
+        tela.classList.toggle("parado", parado || !visivel);
+        if (visivel && !parado) ativo.play().catch(() => { parado = true; tela.classList.add("parado"); });
+        else ativo.pause();
+      };
+      function ir(k, junto) {
+        i = (k + lista.length) % lista.length;
+        clearTimeout(prepara);
+        if (!junto) { carregar(reserva, i); [ativo, reserva] = [reserva, ativo]; }
+        reserva.pause(); reserva.classList.remove("on");
+        ativo.currentTime = 0; ativo.classList.add("on");
+        fila.forEach((b, n) => b.classList.toggle("atual", n === i));
+        barras.forEach((b, n) => b.style.transform = `scaleX(${n < i ? 1 : 0})`);
+        tocar();
+        // deixa o próximo já carregando por trás, para entrar sem esperar
+        prepara = setTimeout(() => { carregar(reserva, (i + 1) % lista.length); reserva.preload = "auto"; }, 900);
+      }
+      tela.querySelectorAll("video").forEach(v => v.addEventListener("ended", () => { if (v === ativo) ir(i + 1); }));
+      // barra de progresso do vídeo atual
+      (function barra() {
+        if (visivel && ativo.duration) barras[i].style.transform = `scaleX(${Math.min(1, ativo.currentTime / ativo.duration)})`;
+        requestAnimationFrame(barra);
+      })();
+      // controles
+      tela.querySelector(".reels-ant").addEventListener("click", e => { e.stopPropagation(); ir(i - 1); });
+      tela.querySelector(".reels-prox").addEventListener("click", e => { e.stopPropagation(); ir(i + 1); });
+      const som = tela.querySelector(".reels-som");
+      som.addEventListener("click", e => {
+        e.stopPropagation();
+        const ligar = ativo.muted;
+        tela.querySelectorAll("video").forEach(v => v.muted = !ligar);
+        tela.classList.toggle("som", ligar);
+        som.setAttribute("aria-label", ligar ? "Desligar o som" : "Ligar o som");
+        if (ligar && parado) { parado = false; tocar(); }
       });
-    }
+      let toque = null, arrastou = false;
+      tela.addEventListener("touchstart", e => { toque = e.touches[0].clientX; arrastou = false; }, { passive: true });
+      tela.addEventListener("touchend", e => {
+        if (toque == null) return; const dx = e.changedTouches[0].clientX - toque; toque = null;
+        if (Math.abs(dx) > 50) { arrastou = true; ir(i + (dx < 0 ? 1 : -1)); }
+      });
+      tela.addEventListener("click", () => { if (arrastou) { arrastou = false; return; } parado = !parado; tocar(); });
+      fila.forEach((b, n) => b.addEventListener("click", () => { parado = false; ir(n); }));
+      // só toca quando está na tela
+      new IntersectionObserver(([en]) => { visivel = en.isIntersecting; tocar(); }, { threshold: 0.35 }).observe(tela);
+      carregar(ativo, 0); ir(0, true);
+    })();
 
     // --- celular do app inclina acompanhando o mouse ---
     const cel = document.querySelector(".app img");
@@ -924,7 +1009,7 @@
       [".carrossel", "dir"], [".carrossel-dica", "subir"], [".premiacoes .ph", "cortina"], [".premios li", "esq"], [".nota-premio", "subir"],
       [".agendar", "circulo"], [".agendar > .wrap > div > p", "subir"], [".agendar > .wrap > div > .btn", "pop"],
       [".app img", "flip"], [".app p", "subir"], [".lojas a", "pop"], [".agendar .video", "cortina"],
-      [".videos .ph", "flip"], [".contato .endereco", "subir"], [".links li", "esq"], [".horarios tr", "esq"],
+      [".reels-tela", "flip"], [".reels-fila", "subir"], [".contato .endereco", "subir"], [".links li", "esq"], [".horarios tr", "esq"],
       [".mapa", "cortina"], ["footer .wrap > *", "subir"]
     ];
     const marcados = new Set();
