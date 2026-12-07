@@ -312,8 +312,9 @@
 
   /* entradas ao rolar — uma por tipo de conteúdo; mesma curva (rápida que assenta) e ritmo de 0,08 s */
   :root{--sai:cubic-bezier(.16,1,.3,1);--mola:cubic-bezier(.34,1.56,.64,1)}
-  .an{transition-property:opacity,transform,clip-path,filter;transition-duration:.9s;transition-timing-function:var(--sai);transition-delay:var(--atraso,0s)}
-  .an-subir{opacity:0;transform:translateY(26px);filter:blur(6px)}
+  .an{transition-property:opacity,transform,clip-path;transition-duration:1.05s;transition-timing-function:var(--sai);transition-delay:var(--atraso,0s);will-change:transform,opacity}
+  .an.pronto{will-change:auto}
+  .an-subir{opacity:0;transform:translate3d(0,22px,0)}
   .an-esq{opacity:0;transform:translateX(-38px)}
   .an-dir{opacity:0;transform:translateX(38px)}
   .an-pop{opacity:0;transform:scale(.8);transition-duration:.75s;transition-timing-function:var(--mola)}
@@ -718,6 +719,37 @@
     let clipados = [];
     addEventListener("scroll", () => { if (!pedido) { pedido = true; requestAnimationFrame(aoRolar); } }, { passive: true });
 
+    // --- rolagem suave com inércia (computador com mouse; celular já é suave por natureza) ---
+    if (!calmo && matchMedia("(hover: hover) and (pointer: fine)").matches) {
+      document.documentElement.style.scrollBehavior = "auto";
+      let alvo = scrollY, atual = scrollY, rodando = false;
+      const maximo = () => document.documentElement.scrollHeight - innerHeight;
+      const correr = () => {
+        atual += (alvo - atual) * 0.11;                       // 11% do caminho a cada quadro: começa rápido e assenta devagar
+        if (Math.abs(alvo - atual) < 0.4) { atual = alvo; rodando = false; }
+        scrollTo(0, atual);
+        if (rodando) requestAnimationFrame(correr);
+      };
+      const irPara = y => { alvo = Math.max(0, Math.min(maximo(), y)); if (!rodando) { rodando = true; atual = scrollY; requestAnimationFrame(correr); } };
+      addEventListener("wheel", e => {
+        if (e.ctrlKey || document.documentElement.classList.contains("com-abertura") || document.documentElement.style.overflow === "hidden") return;
+        if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;     // arraste lateral (carrossel) segue normal
+        e.preventDefault();
+        const d = e.deltaMode === 1 ? e.deltaY * 40 : e.deltaMode === 2 ? e.deltaY * innerHeight : e.deltaY;
+        irPara((rodando ? alvo : scrollY) + d);
+      }, { passive: false });
+      // teclado, barra de rolagem ou busca do navegador: acompanha sem brigar
+      addEventListener("scroll", () => { if (!rodando) alvo = atual = scrollY; }, { passive: true });
+      // links do menu deslizam até a seção
+      document.addEventListener("click", e => {
+        const a = e.target.closest('a[href^="#"]'); if (!a) return;
+        const destino = a.getAttribute("href") === "#inicio" ? document.body : document.querySelector(a.getAttribute("href"));
+        if (!destino) return;
+        e.preventDefault();
+        irPara(destino === document.body ? 0 : destino.getBoundingClientRect().top + scrollY - 72);
+      });
+    }
+
     // --- fotos com profundidade (andam um pouco mais devagar que a página) ---
     const fundos = $(".sobre .ph img, .destaque .ph img, .premiacoes .ph img");
     function paralaxe() {
@@ -725,7 +757,7 @@
         const r = img.parentElement.getBoundingClientRect();
         if (r.bottom < 0 || r.top > innerHeight) return;
         const p = (r.top + r.height / 2 - innerHeight / 2) / innerHeight;
-        img.style.transform = `translateY(${(p * -28).toFixed(1)}px) scale(1.1)`;
+        img.style.transform = `translate3d(0, ${(p * -24).toFixed(1)}px, 0) scale(1.1)`;
       });
     }
 
@@ -910,7 +942,9 @@
         en.target.classList.add("vis");
         if (en.target.matches(".fatos div, .numeros li")) setTimeout(() => en.target.querySelectorAll("strong").forEach(contar), 150);
         obs.unobserve(en.target);
-      }), { threshold: 0.12, rootMargin: "0px 0px -8% 0px" });
+      }), { threshold: 0.06, rootMargin: "0px 0px -3% 0px" });
+      // depois que a entrada termina, libera a memória da placa de vídeo
+      document.addEventListener("transitionend", e => { if (e.target.classList && e.target.classList.contains("vis")) e.target.classList.add("pronto"); });
       // cortina e círculo começam 100% escondidos pela máscara, e o detector do navegador não os "vê";
       // esses são conferidos pela posição na tela a cada rolagem
       clipados = $(".an-cortina, .an-circulo");
